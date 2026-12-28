@@ -1,9 +1,17 @@
 # AI Text Summarizer
 
 ## Project Overview
+
 AI Text Summarizer is a mini project developed using Python, Streamlit, and Google Gemini AI. It converts long text into short and meaningful summaries while preserving important information.
 
+## Live Demo
+
+Try the deployed application here:
+
+[Click here to use AI Text Summarizer](https://generative-ai-llm-development-hapan9ivjhhqnd75locger.streamlit.app/)
+
 ## Features
+
 - Generates Short, Medium, and Long summaries.
 - Uses Google Gemini AI for text summarization.
 - Simple and user-friendly interface.
@@ -11,6 +19,7 @@ AI Text Summarizer is a mini project developed using Python, Streamlit, and Goog
 - Handles long text input.
 
 ## Technologies Used
+
 - Python
 - Streamlit
 - Google Gemini AI
@@ -19,27 +28,37 @@ AI Text Summarizer is a mini project developed using Python, Streamlit, and Goog
 
 ## Project Structure
 
+```text
 06_AI_Text_Summarizer/
 ├── app.py
 ├── README.md
 ├── requirements.txt
 └── .gitignore
+```
 
 ## Installation and Setup
 
 ### 1. Install Required Libraries
 
+```bash
 pip install -r requirements.txt
+```
 
 ### 2. Configure API Key
 
-Create a .env file and add your Gemini API key:
+Create a `.env` file and add your Gemini API key:
 
+```env
 GEMINI_API_KEY=your_api_key_here
+```
+
+**Note:** Never upload your `.env` file or expose your API key on GitHub.
 
 ### 3. Run the Application
 
+```bash
 streamlit run app.py
+```
 
 ## Testing and Evaluation
 
