@@ -1,0 +1,18 @@
+TOKENIZER COMPARISON RESULTS
+========================================
+
+Original Text: Generative AI helps computers understand human language.
+
+1. BPE TOKENIZER
+['Generative', 'AI', 'helps', 'computers', 'understand', 'human', 'language', '.']
+Token Count: 8
+
+2. WORDPIECE TOKENIZER
+['Generative', 'AI', 'helps', 'computers', 'understand', 'human', 'language', '.']
+Token Count: 8
+
+3. SENTENCEPIECE TOKENIZER
+['▁Ge', 'n', 'er', 'ati', 've', '▁', 'A', 'I', '▁h', 'el', 'p', 's', '▁comp', 'u', 't', 'ers', '▁un', 'd', 'ers', 't', 'a', 'nd', '▁h', 'um', 'an', '▁la', 'nguage', '.']
+Token Count: 28
+
+COMPARISON COMPLETED!
