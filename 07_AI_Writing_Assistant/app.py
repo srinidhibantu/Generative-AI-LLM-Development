@@ -13,15 +13,18 @@ st.set_page_config(
 # App title
 st.title("✍️ AI Writing Assistant")
 st.write(
-    "Generate emails, blogs, social media posts and more "
-    "using Generative AI."
+    "Generate blogs, emails, code explanations, "
+    "social media posts and more using Generative AI."
 )
 
 # API configuration
 api_key = os.getenv("GOOGLE_API_KEY")
 
 if not api_key:
-    st.error("Google API key not found. Please configure GOOGLE_API_KEY.")
+    st.error(
+        "Google API key not found. "
+        "Please configure GOOGLE_API_KEY."
+    )
     st.stop()
 
 # Writing options
@@ -33,6 +36,7 @@ writing_type = st.selectbox(
         "Blog Post",
         "Professional Email",
         "Social Media Post",
+        "Code Explanation",
         "Essay",
         "Product Description",
         "Story"
@@ -40,13 +44,23 @@ writing_type = st.selectbox(
 )
 
 topic = st.text_area(
-    "Enter your topic or instructions",
-    placeholder="Example: Write about the benefits of Artificial Intelligence..."
+    "Enter your topic, instructions, or code",
+    placeholder=(
+        "Example: Explain the benefits of Artificial Intelligence "
+        "or paste your code here..."
+    ),
+    height=150
 )
 
 tone = st.selectbox(
     "Choose Writing Tone",
-    ["Professional", "Friendly", "Formal", "Creative", "Simple"]
+    [
+        "Professional",
+        "Friendly",
+        "Formal",
+        "Creative",
+        "Simple"
+    ]
 )
 
 length = st.selectbox(
@@ -54,23 +68,56 @@ length = st.selectbox(
     ["Short", "Medium", "Long"]
 )
 
+# Temperature control
+st.subheader("Advanced Settings")
+
+temperature = st.slider(
+    "Creativity (Temperature)",
+    min_value=0.0,
+    max_value=1.0,
+    value=0.7,
+    step=0.1,
+    help="Lower values give more focused answers. Higher values allow more creativity."
+)
+
+# Output formatting
+output_format = st.selectbox(
+    "Choose Output Format",
+    [
+        "Plain Text",
+        "Markdown",
+        "Bullet Points",
+        "Numbered List"
+    ]
+)
+
 # Generate content
-if st.button("Generate Content"):
+if st.button("Generate Content", type="primary"):
+
     if not topic.strip():
         st.warning("Please enter a topic or instructions.")
 
     else:
         prompt = f"""
-        You are an expert AI Writing Assistant.
+You are an expert AI Writing Assistant.
 
-        Create the following content:
-        Writing Type: {writing_type}
-        Topic: {topic}
-        Tone: {tone}
-        Length: {length}
+Create the following content:
 
-        Write clear, useful, and well-structured content.
-        """
+Writing Type: {writing_type}
+Topic or Instructions: {topic}
+Tone: {tone}
+Content Length: {length}
+Output Format: {output_format}
+
+Instructions:
+- Generate clear, accurate, and useful content.
+- Follow the selected writing type and tone.
+- Follow the requested content length.
+- Format the response according to the selected output format.
+- Avoid unnecessary information.
+- For Code Explanation, explain the code in simple steps.
+- If code is provided, explain its purpose and functionality.
+"""
 
         url = (
             "https://generativelanguage.googleapis.com/"
@@ -84,14 +131,21 @@ if st.button("Generate Content"):
                         {"text": prompt}
                     ]
                 }
-            ]
+            ],
+            "generationConfig": {
+                "temperature": temperature
+            }
         }
 
         with st.spinner("Generating content..."):
+
             try:
                 response = requests.post(
                     url,
-                    headers={"x-goog-api-key": api_key},
+                    headers={
+                        "x-goog-api-key": api_key,
+                        "Content-Type": "application/json"
+                    },
                     json=payload,
                     timeout=60
                 )
@@ -100,11 +154,41 @@ if st.button("Generate Content"):
                 result = response.json()
 
                 generated_text = (
-                    result["candidates"][0]["content"]["parts"][0]["text"]
+                    result["candidates"][0]
+                    ["content"]["parts"][0]["text"]
                 )
 
-                st.subheader("Generated Content")
-                st.write(generated_text)
+                if generated_text.strip():
+                    st.subheader("Generated Content")
+                    st.markdown(generated_text)
+
+                    st.download_button(
+                        label="Download Content",
+                        data=generated_text,
+                        file_name="generated_content.txt",
+                        mime="text/plain"
+                    )
+                else:
+                    st.warning("No content was generated. Please try again.")
+
+            except requests.exceptions.HTTPError:
+                st.error(
+                    f"API Error: {response.status_code}"
+                )
+                st.write(response.text)
+
+            except requests.exceptions.RequestException as e:
+                st.error(f"Network Error: {e}")
+
+            except (KeyError, IndexError, TypeError):
+                st.error(
+                    "Unable to read the generated response. "
+                    "Please try again."
+                )
 
             except Exception as e:
-                st.error(f"Error generating content: {e}")
+                st.error(f"Unexpected Error: {e}")
+
+# Footer
+st.divider()
+st.caption("Powered by Google Gemini AI")
