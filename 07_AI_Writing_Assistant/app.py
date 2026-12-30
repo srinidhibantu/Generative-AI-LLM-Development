@@ -1,5 +1,6 @@
+
 import streamlit as st
-import google.generativeai as genai
+import requests
 import os
 
 # Page configuration
@@ -11,7 +12,10 @@ st.set_page_config(
 
 # App title
 st.title("✍️ AI Writing Assistant")
-st.write("Generate emails, blogs, social media posts and more using Generative AI.")
+st.write(
+    "Generate emails, blogs, social media posts and more "
+    "using Generative AI."
+)
 
 # API configuration
 api_key = os.getenv("GOOGLE_API_KEY")
@@ -19,9 +23,6 @@ api_key = os.getenv("GOOGLE_API_KEY")
 if not api_key:
     st.error("Google API key not found. Please configure GOOGLE_API_KEY.")
     st.stop()
-
-genai.configure(api_key=api_key)
-model = genai.GenerativeModel("gemini-2.5-flash")
 
 # Writing options
 st.subheader("Create Your Content")
@@ -57,6 +58,7 @@ length = st.selectbox(
 if st.button("Generate Content"):
     if not topic.strip():
         st.warning("Please enter a topic or instructions.")
+
     else:
         prompt = f"""
         You are an expert AI Writing Assistant.
@@ -70,12 +72,39 @@ if st.button("Generate Content"):
         Write clear, useful, and well-structured content.
         """
 
+        url = (
+            "https://generativelanguage.googleapis.com/"
+            "v1beta/models/gemini-3.5-flash-lite:generateContent"
+        )
+
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": prompt}
+                    ]
+                }
+            ]
+        }
+
         with st.spinner("Generating content..."):
             try:
-                response = model.generate_content(prompt)
+                response = requests.post(
+                    url,
+                    headers={"x-goog-api-key": api_key},
+                    json=payload,
+                    timeout=60
+                )
+
+                response.raise_for_status()
+                result = response.json()
+
+                generated_text = (
+                    result["candidates"][0]["content"]["parts"][0]["text"]
+                )
 
                 st.subheader("Generated Content")
-                st.write(response.text)
+                st.write(generated_text)
 
             except Exception as e:
                 st.error(f"Error generating content: {e}")
