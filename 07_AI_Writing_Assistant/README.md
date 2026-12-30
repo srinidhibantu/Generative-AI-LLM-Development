@@ -1,3 +1,4 @@
+
 # AI Writing Assistant
 
 ## Objective
@@ -5,22 +6,24 @@ An AI-powered writing assistant that helps users generate different types of wri
 
 ## Features
 - Blog writing
-- Email writing
-- Code explanation
-- Social media content generation
-- Custom prompts
-- AI-generated output formatting
+- Professional email writing
+- Social media post generation
+- Essay writing
+- Product descriptions
+- Story generation
+- Custom prompts and tone selection
 
 ## Technologies Used
 - Python
-- Generative AI
+- Streamlit
 - Google Gemini API
 
 ## How It Works
-1. Select the writing task.
-2. Enter the required topic or prompt.
-3. Generate content using AI.
-4. View the generated output.
+1. Select the writing type.
+2. Enter the topic or instructions.
+3. Choose the writing tone and content length.
+4. Click Generate Content.
+5. View the AI-generated output.
 
 ## Project Status
-Successfully executed in VS Code and generated AI output.
+Code implementation completed; execution testing pending.
